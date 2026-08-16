@@ -1,0 +1,235 @@
+<UserControl x:Class="SimpleOfflineGarageCRM.UI.Views.InvoiceListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Loaded="UserControl_Loaded">
+
+    <Grid Background="#F5F6FA">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />   <!-- Header -->
+            <RowDefinition Height="Auto" />   <!-- Toolbar -->
+            <RowDefinition Height="Auto" />   <!-- Loading bar -->
+            <RowDefinition Height="*" />      <!-- DataGrid -->
+            <RowDefinition Height="Auto" />   <!-- Status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ Header ══════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="0" Background="White" Padding="24,18"
+                BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="FileDocument" Width="28" Height="28"
+                                             Foreground="#5DADE2" VerticalAlignment="Center" />
+                    <TextBlock Text="Invoices" FontSize="20" FontWeight="SemiBold"
+                               Foreground="#2C3E50" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <Border Background="#5DADE2" CornerRadius="10" Padding="8,2"
+                            Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Invoices.Count}" FontSize="12"
+                                   FontWeight="Bold" Foreground="White" />
+                    </Border>
+
+                    <Border Background="#EAF3F8" BorderBrush="#9CC5DD" BorderThickness="1"
+                            CornerRadius="12" Padding="9,3" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CustomerFilterName}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CustomerFilterName}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding CustomerFilterName, StringFormat='For {0}'}"
+                                       Foreground="#245B78" FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                            <Button Command="{Binding ClearCustomerFilterCommand}"
+                                    Style="{StaticResource MaterialDesignIconButton}"
+                                    Width="22" Height="22" Margin="5,0,-4,0"
+                                    ToolTip="Clear customer filter">
+                                <materialDesign:PackIcon Kind="Close" Width="13" Height="13" Foreground="#245B78" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Command="{Binding InvoiceWizardCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Padding="14,8" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Creation" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Invoice Wizard" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding AddInvoiceCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Background="#5DADE2" BorderBrush="#5DADE2" Padding="16,8">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FilePlus" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="New Invoice" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ Toolbar ══════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="1" Background="White" Padding="24,12"
+                BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="360" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Search -->
+                <ComboBox Grid.Column="0"
+                         materialDesign:HintAssist.Hint="Search invoice, customer, reg…"
+                         materialDesign:HintAssist.IsFloating="False"
+                         IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True"
+                         TextSearch.TextPath="InvoiceNumber"
+                         ItemsSource="{Binding Invoices}"
+                         IsDropDownOpen="{Binding IsSearchDropDownOpen}"
+                         Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,3" Width="310">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding InvoiceNumber}" FontWeight="SemiBold" />
+                                    <TextBlock Foreground="#666666" FontSize="11">
+                                        <Run Text="{Binding CustomerName}" /><Run Text=" · "/><Run Text="{Binding Registration}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding TotalAmount, StringFormat='£{0:N2}'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            </Grid>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Status filter -->
+                <ComboBox Grid.Column="1"
+                          materialDesign:HintAssist.Hint="Status"
+                          materialDesign:HintAssist.IsFloating="False"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          ItemsSource="{Binding StatusFilters}"
+                          SelectedItem="{Binding StatusFilter}"
+                          VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}, ConverterParameter=filter}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Action buttons -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Command="{Binding EditInvoiceCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0" Padding="12,6">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Pencil" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="Edit" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding DuplicateInvoiceCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0" Padding="12,6" ToolTip="Duplicate invoice">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ContentCopy" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="Duplicate" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ExportPdfCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0" Padding="12,6" ToolTip="Export invoice as PDF">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FilePdfBox" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="Export PDF" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding PrintInvoiceCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Margin="0,0,8,0" Padding="12,6" ToolTip="Print invoice">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Printer" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="Print" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding DeleteInvoiceCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Foreground="#E74C3C" BorderBrush="#E74C3C" Padding="12,6">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Delete" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <TextBlock Text="Delete" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═══ Loading bar ══════════════════════════════════════════════════════ -->
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Height="3" Foreground="#5DADE2"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <!-- ═══ DataGrid ══════════════════════════════════════════════════════════ -->
+        <DataGrid Grid.Row="3"
+                  ItemsSource="{Binding Invoices}"
+                  SelectedItem="{Binding SelectedInvoice}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  IsReadOnly="True" SelectionMode="Single"
+                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F0F0F0"
+                  Background="White" RowBackground="White" AlternatingRowBackground="#FAFBFC"
+                  BorderThickness="0"
+                  ColumnHeaderStyle="{StaticResource MaterialDesignDataGridColumnHeader}"
+                  MouseDoubleClick="DataGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Invoice No" Binding="{Binding InvoiceNumber}" Width="110"
+                                    ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}" />
+                <DataGridTextColumn Header="Date" Width="110"
+                                    Binding="{Binding Date, StringFormat=dd MMM yyyy}"
+                                    ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}" />
+                <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*"
+                                    ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}" />
+                <DataGridTextColumn Header="Registration" Binding="{Binding Registration}" Width="110"
+                                    ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}" />
+                <DataGridTextColumn Header="Total" Width="100"
+                                    Binding="{Binding TotalAmount, StringFormat='£{0:N2}'}"
+                                    ElementStyle="{StaticResource MaterialDesignDataGridTextColumnStyle}" />
+
+                <!-- Status chip column -->
+                <DataGridTemplateColumn Header="Status" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" Margin="4,3"
+                                    Background="{Binding PaymentStatus, Converter={StaticResource PaymentStatusColorConverter}}">
+                                <TextBlock Text="{Binding PaymentStatus, Converter={StaticResource EnumDisplayConverter}}"
+                                           Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- ═══ Status bar ════════════════════════════════════════════════════════ -->
+        <Border Grid.Row="4" Background="White" Padding="24,8"
+                BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+            <TextBlock Foreground="#7F8C8D" FontSize="12">
+                <Run Text="{Binding Invoices.Count, Mode=OneWay}" />
+                <Run Text="invoice(s) displayed" />
+            </TextBlock>
+        </Border>
+
+    </Grid>
+</UserControl>

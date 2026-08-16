@@ -1,0 +1,387 @@
+<UserControl x:Class="SimpleOfflineGarageCRM.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Background="#F5F6FA">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" Padding="28,18"
+                BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="Cog" Width="27" Height="27"
+                                         Foreground="#5DADE2" VerticalAlignment="Center" />
+                <StackPanel Margin="12,0,0,0">
+                    <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Foreground="#2C3E50" />
+                    <TextBlock Text="Garage branding and invoice storage" FontSize="12" Foreground="#7F8C8D" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Foreground="#5DADE2"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,26" MaxWidth="900" HorizontalAlignment="Left">
+                <Border Background="White" BorderBrush="#DDE1E5" BorderThickness="1"
+                        CornerRadius="5" Padding="24" Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <materialDesign:PackIcon Kind="Store" Width="21" Height="21"
+                                                     Foreground="#2C3E50" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="Garage branding" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="This name appears in the app window, sidebar and printed invoices."
+                                           FontSize="12" Foreground="#7F8C8D" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBox Text="{Binding GarageName, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Garage name *"
+                                 materialDesign:HintAssist.IsFloating="True"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 MaxLength="120" Margin="0,0,0,20" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="22" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="150" Height="100" Background="#FAFAFA"
+                                    BorderBrush="#C9CDD1" BorderThickness="1" CornerRadius="4">
+                                <Grid Margin="8">
+                                    <Image Source="{Binding LogoPath}" Stretch="Uniform">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasLogo}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasLogo}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <materialDesign:PackIcon Kind="ImageOutline" Width="32" Height="32"
+                                                                 Foreground="#B8BDC2" HorizontalAlignment="Center" />
+                                        <TextBlock Text="No logo" Foreground="#92989E" FontSize="11"
+                                                   HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="Garage logo" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="{Binding LogoFileName}" Foreground="#7F8C8D" FontSize="12"
+                                           TextTrimming="CharacterEllipsis" Margin="0,3,0,10" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Command="{Binding BrowseLogoCommand}"
+                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                            Padding="12,6" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="FolderImage" Width="16" Height="16" Margin="0,0,5,0" />
+                                            <TextBlock Text="Choose logo" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding ClearLogoCommand}"
+                                            Style="{StaticResource MaterialDesignFlatButton}"
+                                            Content="Remove" Padding="10,6" />
+                                </StackPanel>
+                                <TextBlock Text="PNG or JPEG works best. The image is scaled without distortion."
+                                           FontSize="11" Foreground="#92989E" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="White" BorderBrush="#DDE1E5" BorderThickness="1"
+                        CornerRadius="5" Padding="24" Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <materialDesign:PackIcon Kind="PageLayoutHeader" Width="21" Height="21"
+                                                     Foreground="#2C3E50" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="Invoice header" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="Control the business information printed across the top of every invoice."
+                                           FontSize="12" Foreground="#7F8C8D" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding InvoiceHeaderTitle, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Header title"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="2" Text="{Binding ServiceOfferings, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Service offerings"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        </Grid>
+
+                        <TextBox Text="{Binding AddressLine1, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Address line 1"
+                                 materialDesign:HintAssist.IsFloating="True"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,12" />
+                        <TextBox Text="{Binding AddressLine2, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Address line 2"
+                                 materialDesign:HintAssist.IsFloating="True"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding Town, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Town"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="2" Text="{Binding County, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="County"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="4" Text="{Binding Postcode, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Postcode"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Telephone number"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="2" Text="{Binding MobileNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Mobile number"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="White" BorderBrush="#DDE1E5" BorderThickness="1"
+                        CornerRadius="5" Padding="24" Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <materialDesign:PackIcon Kind="CarWrench" Width="21" Height="21"
+                                                     Foreground="#2C3E50" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="Invoice defaults" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="Set the price used when an MOT line is added. VAT is always initially set to 0%."
+                                           FontSize="12" Foreground="#7F8C8D" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBox Text="{Binding DefaultMotPrice, StringFormat=F2, UpdateSourceTrigger=LostFocus}"
+                                 materialDesign:HintAssist.Hint="Default MOT price (£)"
+                                 materialDesign:HintAssist.IsFloating="True"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Width="220" HorizontalAlignment="Left" />
+
+                        <Separator Margin="0,20,0,18" />
+                        <TextBlock Text="Invoice payment details" FontSize="15" FontWeight="SemiBold" Foreground="#2C3E50" />
+                        <TextBlock Text="These values are printed in a payment box beside the invoice totals. Leave all four blank to hide the box."
+                                   FontSize="12" Foreground="#7F8C8D" Margin="0,2,0,16" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding PaymentRecipientName, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Make payment to" materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="2" Text="{Binding BacsName, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="BACS name" materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        </Grid>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding BankAccountNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Account number" materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <TextBox Grid.Column="2" Text="{Binding BankSortCode, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Sort code" materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                        </Grid>
+                        <TextBox Text="{Binding VatNumber, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="VAT registration number (optional)"
+                                 materialDesign:HintAssist.IsFloating="True"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="White" BorderBrush="#DDE1E5" BorderThickness="1"
+                        CornerRadius="5" Padding="24">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <materialDesign:PackIcon Kind="FolderMultiple" Width="21" Height="21"
+                                                     Foreground="#2C3E50" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="Invoice archive" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="Existing PDFs are populated when settings are saved; new PDFs are created automatically."
+                                           FontSize="12" Foreground="#7F8C8D" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding InvoiceStorageBasePath, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="Archive root folder"
+                                     materialDesign:HintAssist.IsFloating="True"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                            <Button Grid.Column="2" Command="{Binding BrowseStorageFolderCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="14,8" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="FolderOpen" Width="16" Height="16" Margin="0,0,5,0" />
+                                    <TextBlock Text="Browse" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Button Command="{Binding UseDefaultFolderCommand}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Content="USE DOCUMENTS DEFAULT" HorizontalAlignment="Left"
+                                Padding="8,5" Margin="-8,5,0,8" />
+
+                        <Border Background="#F7F8F9" BorderBrush="#E1E4E7" BorderThickness="1"
+                                CornerRadius="4" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Example folder for Jane Smith" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="#5D6670" />
+                                <TextBlock Text="{Binding StorageExample}" FontFamily="Consolas" FontSize="11"
+                                           Foreground="#3F4A54" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="White" BorderBrush="#DDE1E5" BorderThickness="1"
+                        CornerRadius="5" Padding="24" Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <materialDesign:PackIcon Kind="DatabaseSync" Width="21" Height="21"
+                                                     Foreground="#2C3E50" VerticalAlignment="Center" />
+                            <StackPanel Margin="10,0,0,0">
+                                <TextBlock Text="Backup and restore" FontSize="16" FontWeight="SemiBold" Foreground="#2C3E50" />
+                                <TextBlock Text="Move customer, vehicle and invoice data between computers or keep a safe backup."
+                                           FontSize="12" Foreground="#7F8C8D" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Text="Export creates one portable backup file at a location you choose. Import validates the file before replacing the current customer, vehicle and invoice records. Garage settings and templates are left unchanged."
+                                   TextWrapping="Wrap" Foreground="#5D6670" FontSize="12" Margin="0,0,0,16" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding ExportDataCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="14,8" Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="DatabaseExport" Width="17" Height="17" Margin="0,0,6,0" />
+                                    <TextBlock Text="EXPORT DATA" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ImportDataCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="14,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="DatabaseImport" Width="17" Height="17" Margin="0,0,6,0" />
+                                    <TextBlock Text="IMPORT DATA" />
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar IsIndeterminate="True" Width="120" Height="4" Margin="18,0,0,0"
+                                         VerticalAlignment="Center" Foreground="#5DADE2"
+                                         Visibility="{Binding IsDataTransferRunning, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Padding="12,9" Margin="0,16,0,0" CornerRadius="4"
+                        BorderThickness="1">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Setter Property="Background" Value="#EAF6EE" />
+                            <Setter Property="BorderBrush" Value="#A9D5B8" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusMessage}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusMessage}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasError}" Value="True">
+                                    <Setter Property="Background" Value="#FDEDEC" />
+                                    <Setter Property="BorderBrush" Value="#E8B4AF" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#28643A" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                                        <Setter Property="Foreground" Value="#A93226" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="3" Background="White" BorderBrush="#D0D0D0"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <Grid>
+                <TextBlock Text="Branding and invoice header changes apply immediately after saving."
+                           Foreground="#7F8C8D" VerticalAlignment="Center" />
+                <Button Command="{Binding SaveCommand}" HorizontalAlignment="Right"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Padding="18,8">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ContentSave" Width="17" Height="17" Margin="0,0,6,0" />
+                        <TextBlock Text="SAVE SETTINGS" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

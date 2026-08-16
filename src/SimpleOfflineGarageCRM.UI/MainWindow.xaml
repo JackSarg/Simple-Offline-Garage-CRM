@@ -1,0 +1,225 @@
+<Window x:Class="SimpleOfflineGarageCRM.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:viewModels="clr-namespace:SimpleOfflineGarageCRM.UI.ViewModels"
+        xmlns:views="clr-namespace:SimpleOfflineGarageCRM.UI.Views"
+        Title="{Binding WindowTitle}"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Height="768" Width="1280"
+        MinHeight="600" MinWidth="960"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        WindowStartupLocation="CenterScreen"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        Background="{DynamicResource MaterialDesignBackground}"
+        TextElement.FontFamily="{DynamicResource MaterialDesignFont}"
+        Style="{StaticResource MaterialDesignWindow}">
+
+    <Window.Resources>
+        <!-- ── DataTemplates: map each ViewModel type to its View ─────────── -->
+        <!-- WPF automatically selects the correct template based on the
+             type of ContentControl.Content (CurrentViewModel binding). -->
+        <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CustomerListViewModel}">
+            <views:CustomerListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:VehicleListViewModel}">
+            <views:VehicleListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:InvoiceListViewModel}">
+            <views:InvoiceListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:TemplateListViewModel}">
+            <views:TemplateListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
+            <views:SettingsView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- DialogHost wraps the entire window so any ViewModel can open Material Design dialogs -->
+    <materialDesign:DialogHost Identifier="RootDialog" DialogTheme="Inherit">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ══════════════════════════════════════════════════════════════
+                 LEFT NAVIGATION SIDEBAR
+                 Dark panel with garage branding and page navigation items.
+                 ══════════════════════════════════════════════════════════════ -->
+            <Border Grid.Column="0" Background="#1C2833">
+                <DockPanel LastChildFill="True">
+
+                    <!-- Brand header -->
+                    <Border DockPanel.Dock="Top"
+                            Padding="20,28,20,20"
+                            BorderBrush="#2E4057"
+                            BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid Width="170" Height="64" HorizontalAlignment="Left">
+                                <materialDesign:PackIcon Kind="Wrench" Width="28" Height="28"
+                                                         Foreground="#5DADE2" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon.Style>
+                                        <Style TargetType="materialDesign:PackIcon">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasLogo}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </materialDesign:PackIcon.Style>
+                                </materialDesign:PackIcon>
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
+                                         HorizontalAlignment="Left" VerticalAlignment="Center"
+                                         MaxWidth="170" MaxHeight="64">
+                                    <Viewbox.Style>
+                                        <Style TargetType="Viewbox">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasLogo}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Viewbox.Style>
+                                    <Image Source="{Binding LogoPath}"
+                                           SnapsToDevicePixels="True"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Viewbox>
+                            </Grid>
+                            <TextBlock Text="{Binding GarageName}"
+                                       Foreground="White" FontSize="15" FontWeight="Bold"
+                                       TextWrapping="Wrap" MaxWidth="180" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Version and publisher label pinned to bottom -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
+                        <TextBlock Text="v1.3.0"
+                                   Foreground="#4A5568"
+                                   FontSize="11"
+                                   TextAlignment="Center" />
+                        <TextBlock Text="JackSarg.com"
+                                   Foreground="#4A5568"
+                                   FontSize="11"
+                                   TextAlignment="Center"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <!-- Navigation list -->
+                    <ListBox ItemsSource="{Binding NavigationItems}"
+                             SelectedItem="{Binding SelectedNavigationItem}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Margin="0,12,0,0"
+                             VirtualizingPanel.IsVirtualizing="False">
+
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="8,2" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Grid>
+                                                <!-- Selected indicator bar on the left -->
+                                                <Border x:Name="SelectionBar"
+                                                        Width="4"
+                                                        HorizontalAlignment="Left"
+                                                        Background="#5DADE2"
+                                                        CornerRadius="0,2,2,0"
+                                                        Visibility="Hidden" />
+
+                                                <!-- Item background + content -->
+                                                <Border x:Name="ItemBg"
+                                                        Background="Transparent"
+                                                        CornerRadius="6"
+                                                        Margin="6,0,4,0"
+                                                        Padding="14,11">
+                                                    <ContentPresenter />
+                                                </Border>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ItemBg" Property="Background" Value="#2E4057" />
+                                                    <Setter TargetName="SelectionBar" Property="Visibility" Value="Visible" />
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ItemBg" Property="Background" Value="#253040" />
+                                                </Trigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsMouseOver" Value="True" />
+                                                        <Condition Property="IsSelected" Value="True" />
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter TargetName="ItemBg" Property="Background" Value="#2E4057" />
+                                                </MultiTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="{Binding Icon}"
+                                                             Width="18" Height="18"
+                                                             VerticalAlignment="Center">
+                                        <materialDesign:PackIcon.Style>
+                                            <Style TargetType="materialDesign:PackIcon">
+                                                <Setter Property="Foreground" Value="#85929E" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground" Value="#5DADE2" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </materialDesign:PackIcon.Style>
+                                    </materialDesign:PackIcon>
+
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="13"
+                                               Margin="12,0,0,0"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#AEB6BF" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- ══════════════════════════════════════════════════════════════
+                 RIGHT CONTENT AREA
+                 ContentControl renders the CurrentViewModel's DataTemplate.
+                 ══════════════════════════════════════════════════════════════ -->
+            <ContentControl Grid.Column="1"
+                            Content="{Binding CurrentViewModel}"
+                            Focusable="False" />
+        </Grid>
+    </materialDesign:DialogHost>
+</Window>
