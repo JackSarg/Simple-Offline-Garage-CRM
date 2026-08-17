@@ -126,7 +126,7 @@
                                     <TextBlock Grid.Column="7" Text="Total" FontWeight="SemiBold" TextAlignment="Right" />
                                 </Grid>
                             </Border>
-                            <ScrollViewer MaxHeight="290" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer x:Name="LineItemsScrollViewer" MaxHeight="290" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
